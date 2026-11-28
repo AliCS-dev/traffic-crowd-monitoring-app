@@ -114,7 +114,15 @@ for I1, I2, I3, V1 and V2, respectively (ten observations each). All 55 analyses
 had complete stage evidence and all **392 resource readings** were available.
 The report gives separate stage/throughput tables, the high cgroup-memory
 observation and its interpretation limits, and the startup interruption before
-collection. Browser measurements and final evidence review remain open.
+collection.
+
+On 28 November, the [browser results: desktop and narrow tables](browser_results_refrozen.md)
+completed the last collection phase: **100 measured submissions and 10 warm-ups**
+with no failures. At both sizes, image medians were below 0.51 s, the short
+video median was about 1.19 s, and the longer clip median was about 16.05 s.
+All measured image scenes fitted in view at readiness; no measured video scene
+was wholly in view. The linked screenshots show the scenes after scrolling.
+The final cross-phase evidence review remains open.
 
 ### Previous Candidate
 
@@ -133,7 +141,7 @@ but the client-visible 502 remains a failure. Partial timings and original
 artifact hashes are retained. The [22 November proxy-recovery record](proxy_recovery.md)
 documents the fix and its checks. Ali approved recollecting **all final phases**
 under a new candidate, including lifecycle; these earlier results remain
-separate. Warm/browser collection has not started and #79 remains open.
+separate. No warm or browser results were collected for that earlier candidate.
 
 ## Application Evaluation Preparation
 
@@ -161,7 +169,7 @@ plan. This is preparation, not a new accuracy or final performance result.
 
 The [system evaluation plan](system_evaluation_plan.md), prepared on 28 October,
 identifies the merged application candidate, timing boundaries, repetitions,
-media choices and evidence requirements for #79. Its first three final phases are now
+media choices and evidence requirements for #79. All four final phases are now
 recorded above. The [measurement guide](system_measurements.md)
 links the warm runner, its stage boundaries and the 29 October development
 verification record. The later dated entries below add the other measurement

@@ -9,8 +9,8 @@ are not pooled into these tables.
 
 ## Collection Status
 
-**27 November 2026:** lifecycle, cold-process API and warm API collection are
-complete. Browser collection remains open. The freeze was committed as
+**28 November 2026:** all four collection phases are complete. Final evidence
+review remains open. The freeze was committed as
 `36d43eb` before collection. Lifecycle runners recorded that clean revision;
 cold and warm runners used clean `7fee585` and `ffa4c91`, respectively, with
 the same frozen images, inputs and tools.
@@ -20,7 +20,7 @@ the same frozen images, inputs and tools.
 | Lifecycle | Three new projects, 45 analyses | Complete: 45 successful analyses, no failed trials or analyses |
 | Cold API | Three restarts per scenario plus seeds | Complete: 15 cold trials and five setup analyses, no failures |
 | Warm API | One warm-up and ten measured requests per scenario | Complete: 50 measured requests and five warm-ups, no failures |
-| Browser | One warm-up and ten measured submissions per scenario at each viewport | Not collected |
+| Browser | One warm-up and ten measured submissions per scenario at each viewport | Complete: 100 measured submissions and ten warm-ups, no failures ([tables and screenshots](browser_results_refrozen.md)) |
 
 Successful processing establishes workflow behavior, not detector accuracy.
 All attempts, failures and unattempted work will remain visible. Issue #79 is open.
@@ -112,5 +112,5 @@ entries reference the matching baseline hashes. Full originals remain locally:
 Only successful trials' disposable projects and volumes were removed, after
 their evidence was retained and validated. The old failed-attempt stack remains
 untouched. Cold-process and warm API collection are now recorded separately
-above. Browser collection is next under the same freeze. Detector accuracy
+above. Browser collection used clean runner `e198db5` under the same freeze. Detector accuracy
 and dense-crowd limitations have not changed.

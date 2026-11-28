@@ -6,7 +6,8 @@ We now measure the browser path from submitting an analysis to a decoded image
 with correctly placed detection and grid overlays. This complements the
 [API timings](system_measurements.md) and [backend restart timings](system_restarts.md).
 The check on 9 November 2026 verifies the measurement tool. It is **not the final
-thesis performance experiment**, and #79 remains open.
+thesis performance experiment**. The separate [28 November results](browser_results_refrozen.md)
+contain the final desktop and narrow measurements, screenshots and conditions.
 
 ## What the Timer Includes
 
@@ -164,5 +165,5 @@ The [lifecycle runner](stack_lifecycle.md) now covers fresh-stack startup and
 controlled idle outages. The [12 November input preparation](system_scenarios.md)
 records I3, V2, the agreed recovery scope and combined run order. Input
 compatibility, release dependency decisions, the software gate and version
-freeze come before final collection. These checks neither improve the
+freeze preceded final collection. These checks neither improve the
 failed detector quality gate nor add dense-crowd support.
