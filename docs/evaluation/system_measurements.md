@@ -5,8 +5,8 @@
 We now have a runner for repeated image and video requests, with separate
 inference, result-saving and video queue timings. We checked it on 29 October
 2026. The [27 November warm results](warm_api_refrozen.md) now record the final
-50 measured requests and five warm-ups under the replacement freeze. Browser
-collection and the final evidence review remain open. The model, its failed
+50 measured requests and five warm-ups under the replacement freeze. The
+[browser results](browser_results_refrozen.md) are also recorded; final evidence review remains open. The model, its failed
 quality gate and the unsupported dense-crowd result have not changed.
 
 The [backend restart guide](system_restarts.md) covers the separate runner added
@@ -154,6 +154,6 @@ cold API and warm API collection. The [12 November preparation](system_scenarios
 records I3, V2, recovery scope and the declared run order. We do not reopen the
 held-out accuracy test or assign new annotation work as part of this step.
 The separate [browser runner](browser_readiness.md), verified on 9 November,
-records submission-to-scene readiness; its final collection at both viewports
-is next. It does not replace API timings. The 29 October development observations
+records submission-to-scene readiness at both viewports. It does not replace
+API timings. The 29 October development observations
 above remain separate from the final warm results.
