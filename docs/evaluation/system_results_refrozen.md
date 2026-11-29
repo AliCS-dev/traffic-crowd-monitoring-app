@@ -9,8 +9,9 @@ are not pooled into these tables.
 
 ## Collection Status
 
-**28 November 2026:** all four collection phases are complete. Final evidence
-review remains open. The freeze was committed as
+**29 November 2026:** all four phases were collected and reviewed. The
+[Chapter 5 handoff](../thesis/results_discussion_handoff.md) combines the tables
+without pooling observations or timing boundaries. The freeze was committed as
 `36d43eb` before collection. Lifecycle runners recorded that clean revision;
 cold and warm runners used clean `7fee585` and `ffa4c91`, respectively, with
 the same frozen images, inputs and tools.
@@ -23,7 +24,7 @@ the same frozen images, inputs and tools.
 | Browser | One warm-up and ten measured submissions per scenario at each viewport | Complete: 100 measured submissions and ten warm-ups, no failures ([tables and screenshots](browser_results_refrozen.md)) |
 
 Successful processing establishes workflow behavior, not detector accuracy.
-All attempts, failures and unattempted work will remain visible. Issue #79 is open.
+The earlier failed attempt and unattempted trials remain visible separately.
 
 ## Cold-Process API
 

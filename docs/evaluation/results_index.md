@@ -1,5 +1,10 @@
 # Evaluation Results Index
 
+**Writing Chapter 5:** the [Results and Discussion handoff](../thesis/results_discussion_handoff.md)
+brings together the reviewed startup, API and browser tables, screenshots and
+the separate held-out detector result. It links the original records and the
+command to reproduce the tables.
+
 This page is the starting point for our model and application evidence. It keeps the
 important decisions and metrics easy to find when we write the thesis, while
 the larger generated predictions, images, training logs, and timing samples
@@ -122,7 +127,7 @@ with no failures. At both sizes, image medians were below 0.51 s, the short
 video median was about 1.19 s, and the longer clip median was about 16.05 s.
 All measured image scenes fitted in view at readiness; no measured video scene
 was wholly in view. The linked screenshots show the scenes after scrolling.
-The final cross-phase evidence review remains open.
+The [29 November cross-phase review](../thesis/results_discussion_handoff.md#reproduction-and-review) reconciles all four phases.
 
 ### Previous Candidate
 

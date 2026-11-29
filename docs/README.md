@@ -42,6 +42,7 @@ accuracy.
 | --- | --- |
 | System Design and Implementation | [Architecture](architecture.md), [database schema](database/database_schema.md), [user guide](user_guide.md) |
 | Chapter IV section plan and code references | [Writing outline](thesis/system_design_outline.md) |
+| Chapter V tables, figures and interpretation limits | [Results and Discussion handoff](thesis/results_discussion_handoff.md) |
 | Final application measurements and remaining prerequisites | [System evaluation plan](evaluation/system_evaluation_plan.md) |
 | Frozen application, images, hardware and passing software gate | [System evaluation freeze](evaluation/system_refreeze.md) |
 | Final system timing tables and collection progress | [System results](evaluation/system_results_refrozen.md) |
