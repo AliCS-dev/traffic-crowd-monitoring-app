@@ -80,10 +80,13 @@ The same workspace accepts MP4, AVI, MOV and MKV files in **Video** mode.
 The **Sampling interval** sets the time between analysed frames. After
 submission, the browser reports the background job's progress.
 
-On a completed video result, **Sampled frame** and the previous/next arrows
-move between processed frames. Each has its own source timestamp, detections
-and counts. We do not add frame counts together as unique road users, and the
-current view is a sampled-frame browser rather than continuous video playback.
+On a completed video result, **Play** steps through one stored sample per
+second and stops at the last sample. This is not the original video: if we
+analysed a frame every five seconds, two consecutive samples can be five
+seconds apart in the recording. The timestamp, scene and counts refer to the
+selected sample. The timeline, frame picker and previous/next arrows pause
+playback when we move to another sample. Counts describe that frame, not the
+number of distinct road users across the video.
 
 ## Reading the Results Carefully
 

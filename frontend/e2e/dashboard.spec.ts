@@ -168,6 +168,30 @@ test("sampled video navigation follows timestamps and handles missing images", a
   await expect(
     page.getByRole("button", { name: "Next sampled frame" }),
   ).toBeDisabled();
+  const timeline = page.getByRole("slider", { name: "Sampled frame timeline" });
+  const play = page.getByRole("button", { name: "Play sampled frames" });
+  await page.clock.install();
+  await play.click();
+  await expect(timeline).toHaveValue("0");
+  await page.clock.fastForward(1000);
+  await expect(timeline).toHaveAttribute(
+    "aria-valuetext",
+    "Sample 2, 00:00:02.500",
+  );
+  await page.getByRole("button", { name: "Pause sampled playback" }).click();
+  await page.clock.fastForward(2000);
+  await expect(timeline).toHaveValue("1");
+  await play.click();
+  await page.clock.fastForward(1000);
+  await expect(timeline).toHaveValue("2");
+  await expect(play).toBeVisible();
+  await play.click();
+  await timeline.press("ArrowRight");
+  await page.clock.fastForward(2000);
+  await expect(
+    page.getByRole("combobox", { name: "Sampled frame" }),
+  ).toHaveValue("21");
+  await expect(play).toBeVisible();
   await checkPageWidth(page);
 });
 

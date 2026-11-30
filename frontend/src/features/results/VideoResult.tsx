@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Box,
   IconButton,
@@ -7,7 +7,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import type { ProcessedFrameResult } from "../../api/analysisResults.ts";
 import { FrameResult } from "./FrameResult.tsx";
 import { formatVideoTime, orderedVideoFrames } from "./frameNavigation.ts";
@@ -28,6 +28,23 @@ export function VideoResult({
     ordered.findIndex((frame) => frame.id === selectedId),
   );
   const frame = ordered[index];
+  const [playing, setPlaying] = useState(false);
+  const nextId = ordered[index + 1]?.id;
+  const nextIsLast = index + 2 === ordered.length;
+  useEffect(() => {
+    if (!playing || nextId === undefined) return;
+    const timer = window.setTimeout(() => {
+      setSelectedId(nextId);
+      if (nextIsLast) setPlaying(false);
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [playing, nextId, nextIsLast]);
+
+  function selectSample(id: number) {
+    setPlaying(false);
+    setSelectedId(id);
+  }
+
   if (!frame) return null;
 
   return (
@@ -50,7 +67,7 @@ export function VideoResult({
               <IconButton
                 aria-label="Previous sampled frame"
                 disabled={index === 0}
-                onClick={() => setSelectedId(ordered[index - 1].id)}
+                onClick={() => selectSample(ordered[index - 1].id)}
                 sx={{ width: 40, height: 40 }}
               >
                 <ChevronLeft aria-hidden size={20} />
@@ -61,7 +78,7 @@ export function VideoResult({
             select
             label="Sampled frame"
             value={frame.id}
-            onChange={(event) => setSelectedId(Number(event.target.value))}
+            onChange={(event) => selectSample(Number(event.target.value))}
             size="small"
             fullWidth
             slotProps={{
@@ -81,7 +98,7 @@ export function VideoResult({
               <IconButton
                 aria-label="Next sampled frame"
                 disabled={index === ordered.length - 1}
-                onClick={() => setSelectedId(ordered[index + 1].id)}
+                onClick={() => selectSample(ordered[index + 1].id)}
                 sx={{ width: 40, height: 40 }}
               >
                 <ChevronRight aria-hidden size={20} />
@@ -89,14 +106,62 @@ export function VideoResult({
             </span>
           </Tooltip>
         </Box>
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{ alignItems: "center", maxWidth: 620 }}
+        >
+          <Tooltip
+            title={
+              playing
+                ? "Pause sampled playback"
+                : "Play sampled frames (1 sample/s)"
+            }
+          >
+            <span>
+              <IconButton
+                aria-label={
+                  playing ? "Pause sampled playback" : "Play sampled frames"
+                }
+                disabled={ordered.length < 2}
+                onClick={() => {
+                  if (!playing && nextId === undefined)
+                    setSelectedId(ordered[0].id);
+                  setPlaying(!playing);
+                }}
+              >
+                {playing ? (
+                  <Pause aria-hidden size={20} />
+                ) : (
+                  <Play aria-hidden size={20} />
+                )}
+              </IconButton>
+            </span>
+          </Tooltip>
+          <Box
+            component="input"
+            type="range"
+            min={0}
+            max={ordered.length - 1}
+            step={1}
+            value={index}
+            disabled={ordered.length < 2}
+            aria-label="Sampled frame timeline"
+            aria-valuetext={`Sample ${index + 1}, ${formatVideoTime(frame.frame_timestamp_seconds)}`}
+            onChange={(event) =>
+              selectSample(ordered[Number(event.target.value)].id)
+            }
+            sx={{ flex: 1, minWidth: 0, height: 32 }}
+          />
+        </Stack>
         <Typography role="status" variant="body2" color="text.secondary">
           Sample {index + 1} of {ordered.length} | Source frame{" "}
           {frame.frame_number} |{" "}
           {formatVideoTime(frame.frame_timestamp_seconds)}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          Counts belong to this sampled frame, not unique objects across the
-          video.
+          Playback: 1 stored sample per second, not the original video. Counts
+          belong to this sampled frame, not unique objects across the video.
         </Typography>
       </Stack>
       <FrameResult
