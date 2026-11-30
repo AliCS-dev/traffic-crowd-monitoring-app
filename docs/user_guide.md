@@ -88,6 +88,14 @@ selected sample. The timeline, frame picker and previous/next arrows pause
 playback when we move to another sample. Counts describe that frame, not the
 number of distinct road users across the video.
 
+**Sampled count trends** plots counts against the timestamps in the recording.
+We can compare a class across the whole frame or at the same grid row and
+column in each sample. Selecting a point pauses playback and opens that frame
+and, for a cell count, its grid cell. A point at zero means no objects of the
+selected class were counted there. A frame without a timestamp or without the
+chosen cell has no point. The requested sampling interval comes from the saved
+video job; if it is unavailable, the chart still shows the recorded observations.
+
 ## Reading the Results Carefully
 
 | What the application shows | What it means |

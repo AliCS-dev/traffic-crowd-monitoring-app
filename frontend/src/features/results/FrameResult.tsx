@@ -26,12 +26,14 @@ export function FrameResult({
   frame,
   filename,
   video = false,
+  initialCellId = null,
 }: {
   frame: ProcessedFrameResult;
   filename: string;
   video?: boolean;
+  initialCellId?: number | null;
 }) {
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(initialCellId);
   const [detectionId, setDetectionId] = useState<number | null>(null);
   const [showGrid, setShowGrid] = useState(true);
   const [showDetections, setShowDetections] = useState(true);

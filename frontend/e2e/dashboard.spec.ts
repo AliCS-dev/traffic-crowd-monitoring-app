@@ -1,7 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 import { alertResultFixture } from "../src/test/alertResultFixture.ts";
-import { videoResultFixture } from "../src/test/analysisResultFixture.ts";
+import {
+  gridResultFixture,
+  videoResultFixture,
+} from "../src/test/analysisResultFixture.ts";
 
 const sampleImage = fileURLToPath(
   new URL("../../data/input/sample_image.jpg", import.meta.url),
@@ -192,6 +195,62 @@ test("sampled video navigation follows timestamps and handles missing images", a
     page.getByRole("combobox", { name: "Sampled frame" }),
   ).toHaveValue("21");
   await expect(play).toBeVisible();
+  await checkPageWidth(page);
+});
+
+test("count trends link timed samples and frame-specific grid cells without filling gaps", async ({
+  page,
+}) => {
+  const result = videoResultFixture();
+  const first = result.frames.find((f) => f.id === 20)!;
+  const last = result.frames.find((f) => f.id === 22)!;
+  first.grid_cells = gridResultFixture().frames[0].grid_cells;
+  last.grid_cells = first.grid_cells.map((cell) => ({
+    ...cell,
+    id: cell.id + 200,
+    summaries: [],
+  }));
+  last.frame_timestamp_seconds = 10;
+  result.frames.push({
+    ...last,
+    id: 23,
+    frame_number: 300,
+    frame_timestamp_seconds: null,
+  });
+  await page.route("**/api/analyses/42", (route) =>
+    route.fulfill({ json: result }),
+  );
+  await page.route("**/api/analyses/videos/42", (route) =>
+    route.fulfill({
+      json: { sampling_interval_seconds: 2.5, sampled_frames_total: 6 },
+    }),
+  );
+  await page.goto("/analyses/42");
+  await page.getByText("Sampled count trends", { exact: true }).click();
+  const trend = page.getByRole("region", { name: "Sampled counts" });
+  await expect(trend).toContainText("Requested interval: 2.5 s");
+  await expect(trend).toContainText("3 of 4 stored samples");
+  await expect(trend).toContainText("6 samples planned");
+  await trend.getByLabel("Trend class").selectOption("truck");
+  await expect(
+    trend.getByRole("button", { name: /00:00:02.500: 21 objects/ }),
+  ).toBeVisible();
+  await trend.getByLabel("Trend region").selectOption("0:1");
+  await trend.getByLabel("Trend class").selectOption("person");
+  await expect(trend.getByRole("button")).toHaveCount(2);
+  await expect(
+    trend.getByRole("button", { name: /00:00:00.000: 2 objects/ }),
+  ).toBeVisible();
+  const point = trend.getByRole("button", { name: /00:00:10.000: 0 objects/ });
+  await point.focus();
+  await point.press("Enter");
+  await expect(point).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("Sampled frame", { exact: true })).toHaveValue(
+    "22",
+  );
+  await expect(page.getByLabel("Grid cell", { exact: true })).toHaveValue(
+    "251",
+  );
   await checkPageWidth(page);
 });
 

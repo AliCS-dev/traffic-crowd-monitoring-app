@@ -251,7 +251,11 @@ describe("result class filters", () => {
       frame_timestamp_seconds: 1,
     };
     renderApplication(
-      <VideoResult frames={[first, second]} filename="junction.mp4" />,
+      <VideoResult
+        sessionId={42}
+        frames={[first, second]}
+        filename="junction.mp4"
+      />,
     );
     await user.selectOptions(
       screen.getByRole("combobox", { name: "Class filter" }),

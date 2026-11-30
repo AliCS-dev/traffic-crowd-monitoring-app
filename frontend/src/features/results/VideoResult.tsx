@@ -11,11 +11,14 @@ import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import type { ProcessedFrameResult } from "../../api/analysisResults.ts";
 import { FrameResult } from "./FrameResult.tsx";
 import { formatVideoTime, orderedVideoFrames } from "./frameNavigation.ts";
+import { VideoCountTrends } from "./VideoCountTrends.tsx";
 
 export function VideoResult({
+  sessionId,
   frames,
   filename,
 }: {
+  sessionId: number;
   frames: ProcessedFrameResult[];
   filename: string;
 }) {
@@ -28,6 +31,11 @@ export function VideoResult({
     ordered.findIndex((frame) => frame.id === selectedId),
   );
   const frame = ordered[index];
+  const [inspection, setInspection] = useState({
+    cellId: null as number | null,
+    visit: 0,
+  });
+  const [trendsOpen, setTrendsOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
   const nextId = ordered[index + 1]?.id;
   const nextIsLast = index + 2 === ordered.length;
@@ -35,6 +43,7 @@ export function VideoResult({
     if (!playing || nextId === undefined) return;
     const timer = window.setTimeout(() => {
       setSelectedId(nextId);
+      setInspection({ cellId: null, visit: 0 });
       if (nextIsLast) setPlaying(false);
     }, 1000);
     return () => window.clearTimeout(timer);
@@ -43,6 +52,7 @@ export function VideoResult({
   function selectSample(id: number) {
     setPlaying(false);
     setSelectedId(id);
+    setInspection({ cellId: null, visit: 0 });
   }
 
   if (!frame) return null;
@@ -126,7 +136,7 @@ export function VideoResult({
                 disabled={ordered.length < 2}
                 onClick={() => {
                   if (!playing && nextId === undefined)
-                    setSelectedId(ordered[0].id);
+                    selectSample(ordered[0].id);
                   setPlaying(!playing);
                 }}
               >
@@ -164,11 +174,39 @@ export function VideoResult({
           belong to this sampled frame, not unique objects across the video.
         </Typography>
       </Stack>
+      <Box
+        component="details"
+        onToggle={(event) => setTrendsOpen(event.currentTarget.open)}
+        sx={{ mb: 1 }}
+      >
+        <Box
+          component="summary"
+          sx={{ py: 1, cursor: "pointer", fontWeight: 650 }}
+        >
+          Sampled count trends
+        </Box>
+        {trendsOpen && (
+          <VideoCountTrends
+            sessionId={sessionId}
+            frames={ordered}
+            selectedId={frame.id}
+            onSelect={(id, cellId) => {
+              setPlaying(false);
+              setSelectedId(id);
+              setInspection((previous) => ({
+                cellId,
+                visit: previous.visit + 1,
+              }));
+            }}
+          />
+        )}
+      </Box>
       <FrameResult
-        key={frame.id}
+        key={`${frame.id}:${inspection.visit}`}
         frame={frame}
         filename={`${filename}, frame ${frame.frame_number}`}
         video
+        initialCellId={inspection.cellId}
       />
     </>
   );
