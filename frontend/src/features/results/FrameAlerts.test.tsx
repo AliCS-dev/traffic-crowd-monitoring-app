@@ -202,7 +202,16 @@ describe("recorded threshold events", () => {
       alerts: [alertFixture({ id: 90, alert_type: "second-frame-event" })],
     };
     renderApplication(
-      <VideoResult frames={[first, second]} filename="junction.mp4" />,
+      <VideoResult
+        session={{
+          id: 42,
+          status: "completed",
+          started_at: first.processed_at,
+          model_profile: null,
+        }}
+        frames={[first, second]}
+        filename="junction.mp4"
+      />,
     );
     await user.click(screen.getByRole("tab", { name: "Experimental alerts" }));
     await user.click(screen.getByRole("button", { name: "Go to page 2" }));

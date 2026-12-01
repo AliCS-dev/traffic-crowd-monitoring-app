@@ -26,18 +26,22 @@ export function FrameResult({
   frame,
   filename,
   video = false,
+  initialCellId = null,
+  initialEventId = null,
 }: {
   frame: ProcessedFrameResult;
   filename: string;
   video?: boolean;
+  initialCellId?: number | null;
+  initialEventId?: number | null;
 }) {
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(initialCellId);
   const [detectionId, setDetectionId] = useState<number | null>(null);
   const [showGrid, setShowGrid] = useState(true);
   const [showDetections, setShowDetections] = useState(true);
   const [classFilter, setClassFilter] = useState<string | null>(null);
   const [confidence, setConfidence] = useState(0);
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState(initialEventId === null ? 0 : 2);
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const cellSelector = useRef<HTMLSelectElement>(null);
   const classes = useMemo(
@@ -362,6 +366,7 @@ export function FrameResult({
         sx={{ py: 2 }}
       >
         <FrameAlerts
+          initialEventId={initialEventId}
           alerts={frame.alerts}
           cells={cells}
           onSelectCell={(id) => {

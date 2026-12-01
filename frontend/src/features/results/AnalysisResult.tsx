@@ -213,6 +213,7 @@ function ResultContent({ result }: { result: MonitoringSessionResult }) {
         <Box component="section" aria-label="Video result">
           <DetectorQuality profile={result.model_profile} />
           <VideoResult
+            session={result}
             frames={result.frames}
             filename={
               result.sources[0].original_filename || `analysis ${result.id}`

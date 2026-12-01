@@ -80,10 +80,36 @@ The same workspace accepts MP4, AVI, MOV and MKV files in **Video** mode.
 The **Sampling interval** sets the time between analysed frames. After
 submission, the browser reports the background job's progress.
 
-On a completed video result, **Sampled frame** and the previous/next arrows
-move between processed frames. Each has its own source timestamp, detections
-and counts. We do not add frame counts together as unique road users, and the
-current view is a sampled-frame browser rather than continuous video playback.
+On a completed video result, **Play** steps through one stored sample per
+second and stops at the last sample. This is not the original video: if we
+analysed a frame every five seconds, two consecutive samples can be five
+seconds apart in the recording. The timestamp, scene and counts refer to the
+selected sample. The timeline, frame picker and previous/next arrows pause
+playback when we move to another sample. Counts describe that frame, not the
+number of distinct road users across the video.
+
+**Sampled count trends** plots counts against the timestamps in the recording.
+We can compare a class across the whole frame or at the same grid row and
+column in each sample. Selecting a point pauses playback and opens that frame
+and, for a cell count, its grid cell. A point at zero means no objects of the
+selected class were counted there. A frame without a timestamp or without the
+chosen cell has no point. The requested sampling interval comes from the saved
+video job; if it is unavailable, the chart still shows the recorded observations.
+
+The download icon in **Sampled count trends** exports the current class and
+region as an SVG. Only export counts you have permission to use. The figure
+contains no video frames. Its footer identifies the saved session and source;
+the SVG's `metadata` element also records the plotted frame and cell IDs,
+timestamps, counts, sampling settings, and model evidence when available.
+Unrecorded settings are null. Keep the original SVG alongside any PDF or PNG
+used in the thesis: conversion can discard this metadata. Cite the input source
+separately. Exporting a figure does not grant permission to publish it.
+
+The **Video alert timeline** lists experimental threshold events in sampled-frame
+order. Selecting one pauses playback and opens the stored rule record on its
+original frame. Grid events also select their recorded cell when it is available.
+If the scope or cell is missing, the frame opens without a selected region.
+An event without a source timestamp remains identifiable by its frame number.
 
 ## Reading the Results Carefully
 

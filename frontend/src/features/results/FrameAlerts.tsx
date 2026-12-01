@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   Box,
@@ -29,12 +29,13 @@ export function FrameAlerts({
   alerts,
   cells,
   onSelectCell,
+  initialEventId = null,
 }: {
   alerts: AlertResult[];
   cells: GridCellResult[];
   onSelectCell: (id: number) => void;
+  initialEventId?: number | null;
 }) {
-  const [page, setPage] = useState(1);
   const ordered = useMemo(
     () =>
       [...alerts].sort(
@@ -45,6 +46,20 @@ export function FrameAlerts({
     [alerts],
   );
   const totalPages = Math.ceil(ordered.length / PAGE_SIZE);
+  const [page, setPage] = useState(
+    () =>
+      1 +
+      Math.floor(
+        Math.max(
+          0,
+          ordered.findIndex((event) => event.id === initialEventId),
+        ) / PAGE_SIZE,
+      ),
+  );
+  const target = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    target.current?.focus();
+  }, [initialEventId]);
   const currentPage = Math.min(page, Math.max(1, totalPages));
   const offset = (currentPage - 1) * PAGE_SIZE;
 
@@ -79,6 +94,7 @@ export function FrameAlerts({
               <EventRecord
                 key={event.id}
                 event={event}
+                targetRef={event.id === initialEventId ? target : undefined}
                 cell={cells.find((cell) => cell.id === event.grid_cell_id)}
                 onSelectCell={onSelectCell}
               />
@@ -115,9 +131,11 @@ function EventRecord({
   event,
   cell,
   onSelectCell,
+  targetRef,
 }: {
   event: AlertResult;
   cell: GridCellResult | undefined;
+  targetRef?: React.Ref<HTMLElement>;
   onSelectCell: (id: number) => void;
 }) {
   let scope = "Not recorded";
@@ -125,7 +143,9 @@ function EventRecord({
   if (event.scope === "grid_cell") {
     scope = cell
       ? gridCellLabel(cell)
-      : `Grid cell ${event.grid_cell_id} (unavailable)`;
+      : event.grid_cell_id === null
+        ? "Grid cell unavailable"
+        : `Grid cell ${event.grid_cell_id} (unavailable)`;
   }
   const fields = [
     ["Scope", scope],
@@ -170,7 +190,12 @@ function EventRecord({
         overflowWrap: "anywhere",
       }}
     >
-      <Box component="article" aria-labelledby={`event-${event.id}-title`}>
+      <Box
+        component="article"
+        ref={targetRef}
+        tabIndex={targetRef ? -1 : undefined}
+        aria-labelledby={`event-${event.id}-title`}
+      >
         <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start" }}>
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography
