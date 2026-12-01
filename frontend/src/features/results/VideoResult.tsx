@@ -12,6 +12,7 @@ import type { ProcessedFrameResult } from "../../api/analysisResults.ts";
 import { FrameResult } from "./FrameResult.tsx";
 import { formatVideoTime, orderedVideoFrames } from "./frameNavigation.ts";
 import { VideoCountTrends } from "./VideoCountTrends.tsx";
+import { VideoAlertNavigator } from "./VideoAlertNavigator.tsx";
 
 export function VideoResult({
   sessionId,
@@ -33,9 +34,11 @@ export function VideoResult({
   const frame = ordered[index];
   const [inspection, setInspection] = useState({
     cellId: null as number | null,
+    eventId: null as number | null,
     visit: 0,
   });
   const [trendsOpen, setTrendsOpen] = useState(false);
+  const [alertsOpen, setAlertsOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
   const nextId = ordered[index + 1]?.id;
   const nextIsLast = index + 2 === ordered.length;
@@ -43,7 +46,7 @@ export function VideoResult({
     if (!playing || nextId === undefined) return;
     const timer = window.setTimeout(() => {
       setSelectedId(nextId);
-      setInspection({ cellId: null, visit: 0 });
+      setInspection({ cellId: null, eventId: null, visit: 0 });
       if (nextIsLast) setPlaying(false);
     }, 1000);
     return () => window.clearTimeout(timer);
@@ -52,7 +55,21 @@ export function VideoResult({
   function selectSample(id: number) {
     setPlaying(false);
     setSelectedId(id);
-    setInspection({ cellId: null, visit: 0 });
+    setInspection({ cellId: null, eventId: null, visit: 0 });
+  }
+
+  function inspect(
+    id: number,
+    cellId: number | null,
+    eventId: number | null = null,
+  ) {
+    setPlaying(false);
+    setSelectedId(id);
+    setInspection((previous) => ({
+      cellId,
+      eventId,
+      visit: previous.visit + 1,
+    }));
   }
 
   if (!frame) return null;
@@ -190,15 +207,23 @@ export function VideoResult({
             sessionId={sessionId}
             frames={ordered}
             selectedId={frame.id}
-            onSelect={(id, cellId) => {
-              setPlaying(false);
-              setSelectedId(id);
-              setInspection((previous) => ({
-                cellId,
-                visit: previous.visit + 1,
-              }));
-            }}
+            onSelect={inspect}
           />
+        )}
+      </Box>
+      <Box
+        component="details"
+        onToggle={(event) => setAlertsOpen(event.currentTarget.open)}
+        sx={{ mb: 1 }}
+      >
+        <Box
+          component="summary"
+          sx={{ py: 1, cursor: "pointer", fontWeight: 650 }}
+        >
+          Video alert timeline
+        </Box>
+        {alertsOpen && (
+          <VideoAlertNavigator frames={ordered} onSelect={inspect} />
         )}
       </Box>
       <FrameResult
@@ -207,6 +232,7 @@ export function VideoResult({
         filename={`${filename}, frame ${frame.frame_number}`}
         video
         initialCellId={inspection.cellId}
+        initialEventId={inspection.eventId}
       />
     </>
   );

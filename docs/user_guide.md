@@ -96,6 +96,12 @@ selected class were counted there. A frame without a timestamp or without the
 chosen cell has no point. The requested sampling interval comes from the saved
 video job; if it is unavailable, the chart still shows the recorded observations.
 
+The **Video alert timeline** lists experimental threshold events in sampled-frame
+order. Selecting one pauses playback and opens the stored rule record on its
+original frame. Grid events also select their recorded cell when it is available.
+If the scope or cell is missing, the frame opens without a selected region.
+An event without a source timestamp remains identifiable by its frame number.
+
 ## Reading the Results Carefully
 
 | What the application shows | What it means |

@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fileURLToPath } from "node:url";
-import { alertResultFixture } from "../src/test/alertResultFixture.ts";
+import {
+  alertFixture,
+  alertResultFixture,
+} from "../src/test/alertResultFixture.ts";
 import {
   gridResultFixture,
   videoResultFixture,
@@ -251,6 +254,54 @@ test("count trends link timed samples and frame-specific grid cells without fill
   await expect(page.getByLabel("Grid cell", { exact: true })).toHaveValue(
     "251",
   );
+  await checkPageWidth(page);
+});
+
+test("video alerts jump to the exact paged record without guessing missing regions", async ({
+  page,
+}) => {
+  const result = videoResultFixture();
+  const frame = result.frames.find((item) => item.id === 22)!;
+  for (const sample of result.frames) sample.alerts = [];
+  frame.frame_timestamp_seconds = null;
+  frame.grid_cells = gridResultFixture().frames[0].grid_cells;
+  frame.alerts = Array.from({ length: 9 }, (_, index) =>
+    alertFixture({ id: 700 + index, alert_type: `rule-${index}` }),
+  );
+  Object.assign(frame.alerts[0], { scope: "grid_cell", grid_cell_id: 51 });
+  Object.assign(frame.alerts[8], { scope: null, grid_cell_id: 51 });
+  await page.route("**/api/analyses/42", (route) =>
+    route.fulfill({ json: result }),
+  );
+  await page.goto("/analyses/42");
+  await page.getByText("Video alert timeline", { exact: true }).click();
+  await page.getByRole("button", { name: "Play sampled frames" }).click();
+  const target = page.getByRole("button", {
+    name: /rule-0 .*Time unavailable.*Row 1, column 2/,
+  });
+  await target.focus();
+  await target.press("Enter");
+  await expect(
+    page.getByRole("article", { name: "rule-0", exact: true }),
+  ).toBeFocused();
+  await expect(page.getByLabel("Sampled frame", { exact: true })).toHaveValue(
+    "22",
+  );
+  await expect(page.getByLabel("Grid cell", { exact: true })).toHaveValue("51");
+  await expect(
+    page.getByRole("button", { name: "Play sampled frames" }),
+  ).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "Video alert pages" })
+    .getByRole("button", { name: "Go to page 2" })
+    .click();
+  await page
+    .getByRole("button", { name: /rule-8 .*Scope not recorded/ })
+    .click();
+  await expect(
+    page.getByRole("article", { name: "rule-8", exact: true }),
+  ).toBeFocused();
+  await expect(page.getByLabel("Grid cell", { exact: true })).toHaveValue("");
   await checkPageWidth(page);
 });
 
