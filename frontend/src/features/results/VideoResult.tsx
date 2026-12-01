@@ -13,13 +13,14 @@ import { FrameResult } from "./FrameResult.tsx";
 import { formatVideoTime, orderedVideoFrames } from "./frameNavigation.ts";
 import { VideoCountTrends } from "./VideoCountTrends.tsx";
 import { VideoAlertNavigator } from "./VideoAlertNavigator.tsx";
+import type { PlotSession } from "./countPlotExport.ts";
 
 export function VideoResult({
-  sessionId,
+  session,
   frames,
   filename,
 }: {
-  sessionId: number;
+  session: PlotSession;
   frames: ProcessedFrameResult[];
   filename: string;
 }) {
@@ -204,7 +205,7 @@ export function VideoResult({
         </Box>
         {trendsOpen && (
           <VideoCountTrends
-            sessionId={sessionId}
+            session={session}
             frames={ordered}
             selectedId={frame.id}
             onSelect={inspect}

@@ -96,6 +96,15 @@ selected class were counted there. A frame without a timestamp or without the
 chosen cell has no point. The requested sampling interval comes from the saved
 video job; if it is unavailable, the chart still shows the recorded observations.
 
+The download icon in **Sampled count trends** exports the current class and
+region as an SVG. Only export counts you have permission to use. The figure
+contains no video frames. Its footer identifies the saved session and source;
+the SVG's `metadata` element also records the plotted frame and cell IDs,
+timestamps, counts, sampling settings, and model evidence when available.
+Unrecorded settings are null. Keep the original SVG alongside any PDF or PNG
+used in the thesis: conversion can discard this metadata. Cite the input source
+separately. Exporting a figure does not grant permission to publish it.
+
 The **Video alert timeline** lists experimental threshold events in sampled-frame
 order. Selecting one pauses playback and opens the stored rule record on its
 original frame. Grid events also select their recorded cell when it is available.

@@ -1,6 +1,20 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Box, Stack, TextField, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+  IconButton,
+  Stack,
+  TextField,
+  Tooltip,
+  Typography,
+} from "@mui/material";
+import { Download } from "lucide-react";
 import { apiClient } from "../../api/client.ts";
 import type {
   GridCellResult,
@@ -9,24 +23,27 @@ import type {
 import { formatVideoTime } from "./frameNavigation.ts";
 import { gridCellLabel } from "./gridGeometry.ts";
 import { formatLabel } from "./resultFormatting.ts";
+import { countPlotSvg, type PlotSession } from "./countPlotExport.ts";
 
 function regionKey(cell: GridCellResult) {
   return `${cell.row_index}:${cell.column_index}`;
 }
 
 export function VideoCountTrends({
-  sessionId,
+  session,
   frames,
   selectedId,
   onSelect,
 }: {
-  sessionId: number;
+  session: PlotSession;
   frames: ProcessedFrameResult[];
   selectedId: number;
   onSelect: (id: number, cellId: number | null) => void;
 }) {
   const [objectClass, setObjectClass] = useState("");
   const [region, setRegion] = useState("");
+  const [exportOpen, setExportOpen] = useState(false);
+  const sessionId = session.id;
   const job = useQuery({
     queryKey: ["analyses", "videos", sessionId],
     queryFn: ({ signal }) => apiClient.getVideoJob(sessionId, signal),
@@ -87,6 +104,32 @@ export function VideoCountTrends({
   );
   const peak = points.reduce((max, p) => Math.max(max, p.count), 1);
   const selectedPoint = points.find((point) => point.id === selectedId);
+  function downloadPlot() {
+    const cell = cells.find((item) => regionKey(item) === region);
+    const svg = countPlotSvg({
+      session,
+      job: job.data,
+      sourceId: frames[0].input_source_id,
+      className: objectClass || null,
+      region: cell ? gridCellLabel(cell) : "Whole frame",
+      storedSamples: frames.length,
+      points,
+      peak,
+      end,
+    });
+    const url = URL.createObjectURL(
+      new Blob([svg], { type: "image/svg+xml;charset=utf-8" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    const area = cell
+      ? `row-${cell.row_index + 1}-col-${cell.column_index + 1}`
+      : "frame";
+    link.download = `session-${sessionId}-${(objectClass || "all").replace(/[^a-z0-9_-]/gi, "_")}-${area}-counts.svg`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setExportOpen(false);
+  }
   const fieldProps = {
     select: true,
     fullWidth: true,
@@ -225,9 +268,49 @@ export function VideoCountTrends({
           No timed samples available for this region.
         </Typography>
       )}
-      <Typography variant="caption" color="text.secondary">
-        Points are stored observations. Gaps are not zero counts.
-      </Typography>
+      <Stack
+        direction="row"
+        sx={{ alignItems: "center", justifyContent: "space-between", gap: 1 }}
+      >
+        <Typography variant="caption" color="text.secondary">
+          Points are stored observations. Gaps are not zero counts.
+        </Typography>
+        <Tooltip title="Export count plot (SVG)">
+          <span>
+            <IconButton
+              aria-label="Export count plot"
+              disabled={!points.length || job.isPending}
+              onClick={() => setExportOpen(true)}
+            >
+              <Download size={18} aria-hidden />
+            </IconButton>
+          </span>
+        </Tooltip>
+      </Stack>
+      <Dialog
+        open={exportOpen}
+        onClose={() => setExportOpen(false)}
+        aria-labelledby="plot-export-title"
+      >
+        <DialogTitle id="plot-export-title">Export count plot</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Confirm that you have permission to export these counts. The SVG
+            includes the selected series, session references and recorded
+            settings, but no video frames.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setExportOpen(false)}>Cancel</Button>
+          <Button
+            onClick={downloadPlot}
+            disabled={!points.length}
+            startIcon={<Download size={16} />}
+          >
+            Confirm and download
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Stack>
   );
 }

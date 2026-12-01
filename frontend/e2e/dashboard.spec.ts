@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fileURLToPath } from "node:url";
+import { readFile } from "node:fs/promises";
 import {
   alertFixture,
   alertResultFixture,
@@ -240,7 +241,11 @@ test("count trends link timed samples and frame-specific grid cells without fill
   ).toBeVisible();
   await trend.getByLabel("Trend region").selectOption("0:1");
   await trend.getByLabel("Trend class").selectOption("person");
-  await expect(trend.getByRole("button")).toHaveCount(2);
+  await expect(
+    trend
+      .getByRole("group", { name: "Object count by source time" })
+      .getByRole("button"),
+  ).toHaveCount(2);
   await expect(
     trend.getByRole("button", { name: /00:00:00.000: 2 objects/ }),
   ).toBeVisible();
@@ -254,6 +259,36 @@ test("count trends link timed samples and frame-specific grid cells without fill
   await expect(page.getByLabel("Grid cell", { exact: true })).toHaveValue(
     "251",
   );
+  const exportPlot = trend.getByRole("button", { name: "Export count plot" });
+  await exportPlot.click();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await exportPlot.click();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Confirm and download" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe(
+    "session-42-person-row-1-col-2-counts.svg",
+  );
+  const svg = await readFile((await download.path())!, "utf8");
+  const evidence = await page.evaluate((source) => {
+    const doc = new DOMParser().parseFromString(source, "image/svg+xml");
+    return {
+      points: doc.querySelectorAll("circle").length,
+      metadata: JSON.parse(doc.querySelector("metadata")!.textContent!),
+    };
+  }, svg);
+  expect(evidence.points).toBe(2);
+  expect(evidence.metadata).toMatchObject({
+    session_id: 42,
+    requested_interval_seconds: 2.5,
+    stored_samples: 4,
+    planned_samples: 6,
+    region: "Row 1, column 2",
+    observations: [
+      { frame_id: 20, grid_cell_id: 51, count: 2 },
+      { frame_id: 22, grid_cell_id: 251, count: 0 },
+    ],
+  });
   await checkPageWidth(page);
 });
 

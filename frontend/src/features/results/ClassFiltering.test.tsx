@@ -252,7 +252,12 @@ describe("result class filters", () => {
     };
     renderApplication(
       <VideoResult
-        sessionId={42}
+        session={{
+          id: 42,
+          status: "completed",
+          started_at: first.processed_at,
+          model_profile: null,
+        }}
         frames={[first, second]}
         filename="junction.mp4"
       />,
