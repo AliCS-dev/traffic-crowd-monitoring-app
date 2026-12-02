@@ -5,6 +5,10 @@ brings together the reviewed startup, API and browser tables, screenshots and
 the separate held-out detector result. It links the original records and the
 command to reproduce the tables.
 
+**After the evaluation freeze:** the [saved video workspace check](video_workspace_verification.md)
+records playback, alert navigation, SVG export and interaction timings for
+16- and 130-sample sessions. These checks cover PR #184, not the frozen build.
+
 This page is the starting point for our model and application evidence. It keeps the
 important decisions and metrics easy to find when we write the thesis, while
 the larger generated predictions, images, training logs, and timing samples
