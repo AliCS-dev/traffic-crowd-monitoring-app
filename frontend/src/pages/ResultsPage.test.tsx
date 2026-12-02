@@ -39,6 +39,33 @@ function renderResults(path = "/analyses/42") {
 describe("ResultsPage", () => {
   beforeEach(() => mockResult(analysisResultFixture()));
 
+  it.each(["detail", "job"] as const)(
+    "cancels the pending %s fetch when the video result unmounts",
+    async (pending) => {
+      let signal: AbortSignal | undefined;
+      vi.stubGlobal("fetch", (url: string, init: RequestInit) => {
+        if (pending === "job" && !url.endsWith("/videos/42"))
+          return Promise.resolve(response(videoResultFixture()));
+        signal = init.signal ?? undefined;
+        return new Promise<Response>((_, reject) =>
+          signal?.addEventListener(
+            "abort",
+            () => reject(new DOMException("Aborted", "AbortError")),
+            { once: true },
+          ),
+        );
+      });
+      const view = renderResults();
+      if (pending === "job")
+        await userEvent.click(
+          await screen.findByText("Sampled count trends", { exact: true }),
+        );
+      await vi.waitFor(() => expect(signal?.aborted).toBe(false));
+      view.unmount();
+      expect(signal?.aborted).toBe(true);
+    },
+  );
+
   it("shows the saved image, frame-only counts, confidence, and recorded limitations", async () => {
     renderResults();
     const image = await screen.findByAltText(
