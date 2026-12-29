@@ -119,6 +119,7 @@ software checks do not establish model accuracy.
 | --- | --- |
 | See and use the application | [User guide](docs/user_guide.md) |
 | Run the complete stack | [Docker Compose](docs/compose_stack.md) |
+| Rehearse the local demo and check release readiness | [Release checks and fallback](docs/thesis/release_checks.md) |
 | Change or test the code | [Local development](docs/local_development.md) and [development workflow](docs/development_workflow.md) |
 | Use the API or image CLI | [API reference](docs/api.md) and [command-line processing](docs/command_line.md) |
 | Understand the data model | [Database schema](docs/database/database_schema.md) |

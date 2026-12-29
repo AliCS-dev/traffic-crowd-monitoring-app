@@ -1419,11 +1419,11 @@
     "scale_factor": 2
   },
   "purpose": "development regression, not accuracy",
-  "recorded_at": "2026-10-24T10:10:29.505794+00:00",
+  "recorded_at": "2026-12-29T10:25:46.795299+00:00",
   "runtime": {
-    "application_commit": "c9547cfd7e743c02fab1f08d56d8e72c94573b02",
-    "captured_at": "2026-10-24T10:09:56.987045Z",
-    "container_id": "a1b8aac8d2e1",
+    "application_commit": "e016982d29011231970c7c870b8931bb6d2713e7",
+    "captured_at": "2026-12-29T10:25:32.437544Z",
+    "container_id": "96765520e058",
     "cuda_version": "13.0",
     "cudnn_version": 92400,
     "dependencies": {
@@ -1485,7 +1485,7 @@
       "nvidia-nvshmem-cu13": "3.4.5",
       "nvidia-nvtx": "13.0.85",
       "opencv-python": "5.0.0.93",
-      "opentelemetry-api": "1.45.1",
+      "opentelemetry-api": "1.45.2",
       "optree": "0.20.0",
       "packaging": "26.3",
       "parso": "0.8.7",
@@ -1545,13 +1545,13 @@
     "python_version": "3.12.3",
     "schema_version": 1,
     "source_dirty": false,
-    "source_sha256": "7a81c85cf48f67314139eab210e91f7ba1a9860d1a26329fd9bb97922816526a"
+    "source_sha256": "be77570b1955ed790d7c6dd2535bc4be5777d29cd3621cc6244aecd3ea1e7315"
   },
   "schema_version": 1,
   "sessions": [
-    15,
-    16,
-    17
+    4,
+    5,
+    6
   ],
   "status": "pass"
 }
