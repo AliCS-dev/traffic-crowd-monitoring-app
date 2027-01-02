@@ -3,7 +3,7 @@
 pytest
 ruff
 # Measurement scripts and their tests import httpx directly.
-httpx==0.28.1
+httpx==0.29.0
 httpx2
 
 # Runtime regression comparison and dependency-evidence validation.
