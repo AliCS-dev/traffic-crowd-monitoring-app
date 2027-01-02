@@ -12,6 +12,11 @@ env/
 .env
 .env.backend
 
+# Local Overleaf exports and faculty materials
+/Bsc_Thesis___Traffic_Crowd_Monitoring*.zip
+/Bsc_Thesis___Traffic_Crowd_Monitoring*.pdf
+/Thesis requirments/
+
 # Data files
 data/input/*
 data/output/*
